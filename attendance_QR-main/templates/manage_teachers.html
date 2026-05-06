@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0;">Manage Teachers (Admin Only)</h2>
+        <a href="{{ url_for('add_teacher') }}" class="button" style="background-color: #8b5cf6;">+ Add Teacher</a>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for teacher in teachers %}
+                <tr>
+                    <td>{{ teacher['name'] }}</td>
+                    <td>{{ teacher['email'] }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{{ url_for('edit_teacher', teacher_id=teacher['id']) }}"
+                                style="padding: 0.5rem; background: #fbbf24; color: white; border-radius: 4px; text-decoration: none;">
+                                Edit
+                            </a>
+                            <form action="{{ url_for('delete_teacher', teacher_id=teacher['id']) }}" method="POST"
+                                onsubmit="return confirm('Are you sure you want to remove this teacher?');">
+                                <button type="submit"
+                                    style="padding: 0.5rem; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

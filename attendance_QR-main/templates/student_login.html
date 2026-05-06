@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="card" style="width: 100%; max-width: 400px;">
+        <h2 style="text-align: center; margin-bottom: 1.5rem;">Student Login</h2>
+        <form method="post">
+            <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+            <div>
+                <label>Roll Number</label>
+                <input type="text" name="roll_no" placeholder="Enter Roll No" required>
+            </div>
+
+            <div>
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" style="width: 100%; margin-top: 1rem;">Login</button>
+        </form>
+        {% if request.args.get('next') and '/session/' in request.args.get('next') %}
+        <hr>
+        <p style="text-align:center; color:var(--text-muted);">Quick QR Login (enter roll no only)</p>
+        <form method="post">
+            <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+            <div>
+                <label>Roll Number</label>
+                <input type="text" name="quick_roll" placeholder="Enter Roll No" required>
+            </div>
+            <button type="submit" style="width: 100%; margin-top: 1rem;">Quick Login & Go to Attendance</button>
+        </form>
+        {% endif %}
+        <p style="text-align: center; margin-top: 1rem;">
+            Contact admin for registration.
+        </p>
+    </div>
+</div>
+{% endblock %}

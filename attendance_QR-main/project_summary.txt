@@ -1,0 +1,56 @@
+Project Name: SmartAttendance
+
+Description: 
+A web-based attendance system using QR codes, aimed at educational institutions to streamline the attendance marking process. It allows admins (teachers) to create class sessions and students to mark their attendance by scanning a QR code or logging in, with optional location and network-based security checks.
+
+Technologies Used:
+- Backend: Python (Flask)
+- Database: SQLite
+- Real-time Communication: Flask-SocketIO
+- Frontend: HTML, CSS, JavaScript (Jinja2 Templates)
+- Reporting: OpenPyXL (Excel generation)
+- Email: Flask-Mail
+
+Core Functionalities:
+
+1. Admin Module:
+   - Authentication: Secure Login/Logout for administrators.
+   - Dashboard:
+     - Start Session: Create a new attendance session with details (Course, Year, Division, Subject).
+     - Security Options:
+       - Enforce IP Restriction: Restricts attendance marking to students on the same network (Public IP) as the admin.
+       - GPS Restriction: Restricts attendance to students within a specific radius (default 50m) of the admin's location.
+     - Live Attendance: View real-time updates of students marking attendance.
+     - QR Code Generation: Generates a unique QR code for the session.
+     - Close Session: Stop accepting attendance for the current session.
+   - Student Management: Form to add new students with Roll No, Name, Email, and Password.
+   - Reports: Interface to view past sessions with filters for Course, Year, Division, and Date.
+   - Analytics: Dashboard with charts showing:
+     - Attendance Distribution by Course (Pie Chart)
+     - Daily Attendance Trends (Line Chart)
+     - Top Attending Students (Bar Chart)
+   - Export: Feature to download session attendance data as Excel (.xlsx) files.
+
+2. Student Module:
+   - Authentication: 
+     - Standard Login (Roll No + Password).
+     - Quick Login (scanned from QR).
+   - Attendance Marking:
+     - Validates the active session token.
+     - Verifies IP address match with Admin (if enforced).
+     - Verifies GPS location proximity (if enforced).
+     - Prevents duplicate attendance for the same session.
+   - Notifications: Sends an email confirmation to the student upon successful attendance marking.
+
+3. Database Schema (SQLite):
+   - `admins`: Stores admin credentials (username, password).
+   - `students`: Central repository of unique students (Roll No, Name).
+   - `student_users`: Student authentication details (Email, Password) linked to `students`.
+   - `sessions`: Stores session metadata (Token, Class info, Constraints, Status).
+   - `attendance`: Records the mapping of Session ID, Student ID, and Timestamp.
+
+Setup & Configuration:
+- `app.py`: Main application entry point containing routes, DB logic, and socket events.
+- `init_db()`: Initializes the database schema.
+- `check_migrations()`: Automatically handles schema updates (e.g., adding new columns like 'allowed_ip' or 'gps' fields) on startup.
+- SMTP Configuration: Requires setup of Mail server details in `app.py` for email notifications.

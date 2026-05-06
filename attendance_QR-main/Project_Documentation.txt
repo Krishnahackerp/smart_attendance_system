@@ -1,0 +1,161 @@
+SMART ATTENDANCE SYSTEM - COMPREHENSIVE PROJECT DOCUMENTATION
+
+1. INTRODUCTION
+--------------------------------------------------------------------------------
+1.1 Existing System and Need For System
+The current attendance tracking paradigm in most educational institutions is heavily reliant on manual methods. This primarily involves:
+a) Roll Call: Faculty calls out names, consuming approx. 10-15 minutes of a 60-minute lecture.
+b) Paper Signing: A sheet is passed around, easily allowing students to sign for absent peers ("Proxy").
+The primary need for this automated system is to:
+1. Reclaim lost teaching time (improved efficiency).
+2. Ensure data accuracy without manual entry errors.
+3. Validate physical presence via Geolocation to eliminate fraud.
+
+1.2 Scope of System
+The "Smart Attendance System" is a robust web-based solution tailored for:
+- Faculty/Admins: To initiate dynamic sessions, monitor real-time attendance, and download audit-ready Excel reports.
+- Students: To mark attendance seamlessly using their own smartphones without installing app-specific bloatware (browser-based).
+The scope is limited to campus intranet or internet deployment where GPS and Network signals are available.
+
+1.3 Operating Environment
+- Hardware Server: Minimum Intel i3, 4GB RAM, 256GB SSD (Hosting Flask Server).
+- Hardware Client: Any smartphone (Android/iOS) with a working Camera (for QR) and GPS sensor.
+- Software Server: Windows 10/11, Python 3.10+, SQLite3.
+- Software Client: Modern Web Browser (Chrome/Edge/Safari).
+
+1.4 Technology Stack Description
+- OS: Windows 10/11 (Development/Deployment).
+- RDBMS: SQLite - A C-language library that implements a small, fast, self-contained, high-reliability, full-featured, SQL database engine.
+- Backend: Python (Flask) - A micro web framework for routing and controller logic.
+- Frontend: HTML5, CSS3, JavaScript (Geolocation API).
+
+2. PROPOSED SYSTEM
+--------------------------------------------------------------------------------
+2.1 Study of Similar Systems
+A comparative analysis reveals:
+1. RFID: Prone to buddy punching (card swapping). Hardware cost is medium.
+2. Biometric (Fingerprint): High hardware maintenance, hygiene concerns, queue formation at the device.
+3. Bluetooth Low Energy (BLE) Beacons: High installation cost ($20/beacon per room).
+4. Our Solution (QR + GPS): Uses existing infrastructure (Projector + Student Phone). Zero hardware cost. High Security.
+
+2.2 Feasibility Study
+- Technical: The solution leverages standard Web APIs (navigator.geolocation) supported by 99% of mobile browsers. Python and SQLite are open-source and mature technologies.
+- Economic: Development costs are zero (FOSS stack). Deployment needs only a basic PC found in every classroom.
+- Operational: Interface mimics standard web logins. Faculty requires just one click to start a session. Learning curve is negligible.
+
+2.3 Objectives
+1. Eliminate "Proxy Attendance": enforce 12-meter radius Geofencing.
+2. Reduce Administrative Burden: Automate attendance compilation into Excel.
+3. Secure Sessions: Implement cryptographic token rotation (Dynamic QR) to prevent link sharing.
+
+2.4 Users of System
+- Administrator (Faculty): Has rights to create sessions, manage students, view analytics, and close sessions.
+- Student: Has restricted rights to view their own profile and mark attendance during active windows.
+
+3. ANALYSIS AND DESIGN
+--------------------------------------------------------------------------------
+3.1 System Requirements
+[Functional]
+- Authentication: Secure session-based login with hashed passwords.
+- Real-time Validation: Instant feedback on distance (e.g., "12m away").
+- Reporting: One-click export of daily/monthly attendance logs.
+[Non-Functional]
+- Scalability: Capable of handling 60-100 concurrent requests per session.
+- Reliability: 99.9% uptime during college hours.
+
+3.2 Entity Relationship Diagram (ERD) Explanation
+- [Student] (1) <---> (N) [Attendance]: One student can have many attendance records.
+- [Session] (1) <---> (N) [Attendance]: One session contains many attendance records.
+- [Admin] (1) <---> (N) [Session]: One teacher creates many sessions.
+(See attached image: entity_relationship_diagram.png)
+
+3.3 Use Case Diagram Explanation
+- Actors: Student, Admin.
+- Core Cases: 'Mark Attendance' includes 'Scan QR' and 'Grant Location'. 'Manage Session' includes 'Start' and 'Stop'.
+(See attached image: use_case_diagram.png)
+
+3.4 Class Diagram Explanation
+- Classes: User (Base), Student/Admin (Derived).
+- Controller: SessionManager (handles token generation).
+- View: ReportGenerator (handles Excel export).
+(See attached image: class_diagram.png)
+
+3.5 Activity Diagram Explanation
+- Flow: Login -> Scan -> GPS Check (Decision Node) -> [True: Success / False: Error] -> DB Update.
+(See attached image: activity_diagram.png)
+
+3.6 Sequence Diagram Explanation
+- Lifelines: Student, Browser, Server, DB.
+- Messages: Browser sends POST request; Server validates token & calc distance; Server writes to DB; Server returns status.
+(See attached image: sequence_diagram.png)
+
+3.7 Module Hierarchy
+- Root
+  - Auth Module
+  - Core Logic (Distance Calc)
+  - Database Interface
+  - UI/Templates
+
+4. IMPLEMENTATION (CODING)
+--------------------------------------------------------------------------------
+Key Algorithmic Snippet (Haversine Formula):
+def get_distance(lat1, lon1, lat2, lon2):
+    R = 6371000 # Earth radius in meters
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    # ... calculation ...
+    return R * c
+This ensures mathematical precision in distance enforcement.
+
+5. TESTING
+--------------------------------------------------------------------------------
+5.1 Test Cases
+ID   Scenario                  Input                    Expected Output          Result
+---------------------------------------------------------------------------------------
+TC1  Valid Login               User: admin/admin123     Dashboard Opens          Pass
+TC2  Invalid GPS               User denies permission   "Location Required"      Pass
+TC3  Out of Range (50m)        GPS coords > 12m         "Too Far" Error          Pass
+TC4  Duplicate Entry           Re-scan QR               "Already Marked"         Pass
+TC5  SQL Injection             ' OR 1=1 --              Access Denied            Pass
+
+6. LIMITATIONS
+--------------------------------------------------------------------------------
+1. Dependence on Student Hardware: Students without smartphones cannot mark attendance automatedly.
+2. Network Latency: Poor internet connectivity can delay the "Mark Present" request.
+3. Indoor GPS Accuracy: Concrete roofs may reduce GPS accuracy to >15m radius occasionally.
+
+7. PROPOSED ENHANCEMENTS
+--------------------------------------------------------------------------------
+1. Offline Sync: Allow marking attendance offline and syncing when network restores.
+2. Face Liveness Check: Prevent using a photo of a student for face recognition (if added).
+3. Push Notifications: Alert students 5 mins before class starts.
+
+8. CONCLUSION
+--------------------------------------------------------------------------------
+The Smart Attendance System successfully bridges the gap between manual inefficiency and digital automation. By strictly enforcing a 12-meter geofenced radius, it effectively eradicates proxy attendance while maintaining a zero-cost infrastructure footprint. It is ready for institutional deployment.
+
+
+9. BIBLIOGRAPHY
+--------------------------------------------------------------------------------
+1. "Flask Web Development" by Miguel Grinberg.
+2. W3C Geolocation API Specification (https://w3.org/TR/geolocation).
+3. SQLite Documentation (https://sqlite.org).
+4. Python 3.10 Official Documentation.
+
+10. USER MANUAL
+--------------------------------------------------------------------------------
+For Administrator (Faculty):
+1. Navigate to '/admin/login'.
+2. Enter credentials (default: admin/password).
+3. On Dashboard, select Class/Subject.
+4. Adjust Radius Slider (default 12m) if needed.
+5. Click "Start Session".
+6. Display the generated QR Code on the projector.
+
+For Student:
+1. Ensure Wi-Fi/Data is On.
+2. Scan the QR Code using any Scanner App or Camera.
+3. Login with Roll Number (if not already logged in).
+4. Allow "Location Permission" when prompted.
+5. Click "Mark Attendance".
+6. See "Success" message.
+

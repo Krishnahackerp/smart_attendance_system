@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Welcome, {{ username }} (Teacher)</h2>
+
+    <form method="post" action="{{ url_for('start_session') }}">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <label>Course</label>
+                <select name="course" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <option value="MCA">MCA</option>
+                    <option value="MBA">MBA</option>
+                </select>
+            </div>
+            <div>
+                <label>Year</label>
+                <select name="year" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <label>Division</label>
+                <select name="division" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                </select>
+            </div>
+            <div>
+                <label>Subject</label>
+                <input type="text" name="subject" placeholder="e.g. DBMS" required>
+            </div>
+        </div>
+
+        <div style="margin: 10px 0;">
+            <label for="radius" style="font-weight: bold;">Geofence Radius: <span id="radius-val">12</span>
+                meters</label>
+            <input type="range" id="radius" name="radius" min="10" max="100" value="12"
+                oninput="document.getElementById('radius-val').textContent = this.value" style="width: 100%;">
+            <p style="font-size: 0.8rem; color: #666; margin-top: -5px;">(Strictness of location check)</p>
+        </div>
+
+        <div style="margin: 10px 0;">
+            <input type="checkbox" id="enforce_ip" name="enforce_ip" checked>
+            <label for="enforce_ip" style="display:inline; font-weight:normal;">Restrict to my Network
+                (Wi-Fi/Mobile)</label>
+            <input type="hidden" id="admin_conn_type" name="connection_type" value="">
+        </div>
+
+        <input type="hidden" name="latitude" id="admin_lat">
+        <input type="hidden" name="longitude" id="admin_lon">
+        <p id="location-status" style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">Location:
+            Not set (Optional)</p>
+
+        <button type="submit" onclick="return captureLocation()">Start New Session</button>
+    </form>
+
+    <script>
+        function captureLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById('admin_lat').value = position.coords.latitude;
+                        document.getElementById('admin_lon').value = position.coords.longitude;
+                        document.getElementById('location-status').textContent = "Location: Set ✅";
+                    },
+                    (error) => {
+                        console.log("Location access denied or error.");
+                    }
+                );
+            }
+            // Allow form submission anyway (it will just be null if failed)
+            return true;
+        }
+
+        // Try to get location immediately when page loads
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    document.getElementById('admin_lat').value = position.coords.latitude;
+                    document.getElementById('admin_lon').value = position.coords.longitude;
+                    document.getElementById('location-status').textContent = "Location: Set ✅";
+                }
+            );
+        }
+        // Capture network connection type if available (e.g., 'cellular' or 'wifi')
+        function captureConnectionType() {
+            var ct = '';
+            try {
+                var nav = navigator;
+                if (nav.connection && nav.connection.type) ct = nav.connection.type;
+                if (nav.connection && nav.connection.effectiveType) ct = nav.connection.effectiveType;
+                // Normalize
+                if (ct.indexOf('cell') !== -1 || ct.indexOf('2g') !== -1 || ct.indexOf('3g') !== -1 || ct.indexOf('4g') !== -1) ct = 'cellular';
+                else if (ct.indexOf('wifi') !== -1) ct = 'wifi';
+            } catch (e) { ct = ''; }
+            document.getElementById('admin_conn_type').value = ct;
+        }
+        captureConnectionType();
+    </script>
+
+    <div style="margin-top: 15px; text-align: center; display: flex; gap: 1rem; justify-content: center;">
+        <a href="{{ url_for('admin_reports') }}" class="button" style="background-color: #555;">View Reports</a>
+        <a href="{{ url_for('analytics') }}" class="button" style="background-color: #6366f1;">Analytics</a>
+    </div>
+
+    {% if current_session %}
+    <hr>
+    <div style="text-align: center;">
+        <h3>Current Open Session</h3>
+        <p><strong>Class:</strong> {{ current_session["class_name"] }}</p>
+        <p><strong>Date & Time:</strong> {{ current_session["session_date"] }}</p>
+
+        <h3>QR Code (Students scan this)</h3>
+        <!-- QR Code Container -->
+        <div id="qrcode" style="display:inline-block;"></div>
+        <p class="small" style="word-break: break-all;">URL: {{ attendance_url }}</p>
+    </div>
+
+    <form method="post" action="{{ url_for('close_session') }}">
+        <button type="submit" class="danger">Close Session</button>
+    </form>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script>
+        // Generate QR code for attendance URL
+        var qrDiv = document.getElementById("qrcode");
+        qrDiv.innerHTML = "";
+        var qrcode = new QRCode(qrDiv, {
+            text: "{{ attendance_url }}",
+            width: 256,
+            height: 256
+        });
+
+        // Socket.IO Real-time updates
+        var socket = io();
+        socket.on('new_attendance', function (data) {
+            // Check if this update is for the current session
+            var currentSessionId = {{ current_session["id"] }};
+
+            if (data.session_id == currentSessionId) {
+                var tableBody = document.getElementById("live-attendance-body");
+                var row = tableBody.insertRow(0); // Add to top
+                var cell1 = row.insertCell(0);
+                var cell2 = row.insertCell(1);
+                var cell3 = row.insertCell(2);
+                cell1.innerHTML = data.roll_no;
+                cell2.innerHTML = data.name;
+                cell3.innerHTML = data.timestamp.split(" ")[1]; // Show time only
+
+                // Optional: Flash effect
+                row.style.backgroundColor = "#d1fae5";
+                setTimeout(() => { row.style.backgroundColor = "transparent"; }, 2000);
+        }
+        });
+    </script>
+
+    <h3>Live Attendance</h3>
+    <div style="overflow-x: auto; max-height: 300px; overflow-y: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="live-attendance-body">
+                <!-- Pre-populate with recent attendance -->
+                {% for r in live_attendance %}
+                <tr>
+                    <td>{{ r['roll_no'] }}</td>
+                    <td>{{ r['name'] }}</td>
+                    <td>{{ r['timestamp'].split(' ')[1] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <hr>
+    <p>No active session. Start a new one above.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

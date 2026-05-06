@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="margin: -2rem -2rem 2rem -2rem;">
+    <div class="hero">
+        <h1> MCA Department Smart Attendance System</h1>
+        <p>Effortless attendance tracking with QR codes and secure network verification.</p>
+        <a href="{{ url_for('login') }}" class="button">Admin Login</a>
+        <a href="{{ url_for('teacher_login') }}" class="button">Teacher Login</a>
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>QR Code Scanning</h3>
+        <p>Students simply scan a dynamic QR code to mark their attendance instantly.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Secure Verification</h3>
+        <p>Network-based restriction ensures students are physically present in the class.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Detailed Reports</h3>
+        <p>View and download comprehensive attendance reports by class, year, and subject.</p>
+    </div>
+</div>
+{% endblock %}

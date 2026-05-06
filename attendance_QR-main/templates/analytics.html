@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Analytics Dashboard</h2>
+    <p><a href="{{ url_for('admin_dashboard') }}">&larr; Back to Dashboard</a></p>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
+
+        <!-- Chart 1: Attendance by Course -->
+        <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <h3 style="text-align: center;">Attendance by Course</h3>
+            <canvas id="courseChart"></canvas>
+        </div>
+
+        <!-- Chart 2: Daily Trend -->
+        <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <h3 style="text-align: center;">Last 7 Days Trend</h3>
+            <canvas id="dailyChart"></canvas>
+        </div>
+
+        <!-- Chart 3: Top Students -->
+        <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <h3 style="text-align: center;">Top 5 Students</h3>
+            <canvas id="studentChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Course Chart (Pie)
+    new Chart(document.getElementById('courseChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ course_labels | tojson }},
+        datasets: [{
+            data: {{ course_data | tojson }},
+        backgroundColor: ['#6366f1', '#a855f7', '#ec4899', '#10b981']
+            }]
+        }
+    });
+
+    // Daily Trend (Line)
+    new Chart(document.getElementById('dailyChart'), {
+        type: 'line',
+        data: {
+            labels: {{ daily_labels | tojson }},
+        datasets: [{
+            label: 'Total Attendance',
+            data: {{ daily_data | tojson }},
+        borderColor: '#6366f1',
+        tension: 0.1
+            }]
+        }
+    });
+
+    // Top Students (Bar)
+    new Chart(document.getElementById('studentChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ student_labels | tojson }},
+        datasets: [{
+            label: 'Classes Attended',
+            data: {{ student_data | tojson }},
+        backgroundColor: '#10b981'
+            }]
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0;">Manage Students</h2>
+        <a href="{{ url_for('add_student') }}" class="button" style="background-color: #10b981;">+ Add Student</a>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student['roll_no'] }}</td>
+                    <td>{{ student['name'] }}</td>
+                    <td>{{ student['email'] }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{{ url_for('edit_student', student_id=student['id']) }}"
+                                style="padding: 0.5rem; background: #fbbf24; color: white; border-radius: 4px; text-decoration: none;">
+                                Edit
+                            </a>
+                            <form action="{{ url_for('delete_student', student_id=student['id']) }}" method="POST"
+                                onsubmit="return confirm('Are you sure?');">
+                                <button type="submit"
+                                    style="padding: 0.5rem; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

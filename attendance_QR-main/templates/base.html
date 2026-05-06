@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    {% if request.endpoint == 'index' %}
+    <style>
+        .main-content {
+            margin-left: 0;
+            width: 100%;
+        }
+    </style>
+    {% endif %}
+
+</head>
+
+<body>
+
+    <!-- Mobile Menu Toggle -->
+    {% if request.endpoint != 'index' %}
+    <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>Attendance App</h2>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            {% if session.get('admin_id') or session.get('teacher_id') %}
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('manage_students') }}">Students</a>
+            {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('manage_teachers') }}">Teachers</a>
+            {% endif %}
+            <a href="{{ url_for('admin_reports') }}">Reports</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+            <a href="{{ url_for('login') }}">Admin Login</a>
+            <a href="{{ url_for('teacher_login') }}">Teacher Login</a>
+            {% endif %}
+        </nav>
+    </aside>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header
+            style="text-align: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
+            <h1 style="color: #1e293b; font-size: 1.5rem; margin: 0;">Dr. D.Y. Patil MCA Department Attendance System
+            </h1>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash">
+            {% for msg in messages %}
+            <p>{{ msg }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        <footer style="text-align: center; margin-top: 2rem; color: #64748b; font-size: 0.875rem;">
+            <small>&copy; {{ now.year if now else 2025 }} Attendance System. All rights reserved.</small>
+        </footer>
+    </div>
+
+</body>
+
+</html>

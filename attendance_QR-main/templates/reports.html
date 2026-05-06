@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Attendance Reports</h2>
+    <p><a href="{{ url_for('admin_dashboard') }}">&larr; Back to Dashboard</a></p>
+
+    <form method="get" action="{{ url_for('admin_reports') }}"
+        style="background: #f9fafb; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; align-items: end;">
+        <div>
+            <label>Course</label>
+            <select name="course"
+                style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
+                <option value="">All</option>
+                <option value="mca I" {% if request.args.get('course')=='MCA' %}selected{% endif %}>MCA</option>
+                <option value="MCA II" {% if request.args.get('course')=='MCA' %}selected{% endif %}>MCA</option>
+                <option value="MBA I" {% if request.args.get('course')=='MBA' %}selected{% endif %}>MBA</option>
+                <option value="MBA II" {% if request.args.get('course')=='MBA' %}selected{% endif %}>MBA</option>
+            </select>
+        </div>
+        <div>
+            <label>Year</label>
+            <select name="year"
+                style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
+                <option value="">All</option>
+                <option value="1st Year" {% if request.args.get('year')=='1st Year' %}selected{% endif %}>1st Year
+                </option>
+                <option value="2nd Year" {% if request.args.get('year')=='2nd Year' %}selected{% endif %}>2nd Year
+                </option>
+                <option value="3rd Year" {% if request.args.get('year')=='1st Year' %}selected{% endif %}>1st Year
+                </option>
+                <option value="4th Year" {% if request.args.get('year')=='2nd Year' %}selected{% endif %}>2nd Year
+                </option>
+            </select>
+        </div>
+        <div>
+            <label>Division</label>
+            <select name="division"
+                style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
+                <option value="">All</option>
+                <option value="A" {% if request.args.get('division')=='A' %}selected{% endif %}>A</option>
+                <option value="B" {% if request.args.get('division')=='B' %}selected{% endif %}>B</option>
+                <option value="C" {% if request.args.get('division')=='C' %}selected{% endif %}>C</option>
+            </select>
+        </div>
+        <div>
+            <label>Date</label>
+            <input type="date" name="date" value="{{ request.args.get('date', '') }}"
+                style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
+        </div>
+        <div>
+            <button type="submit" style="width: 100%;">Filter</button>
+        </div>
+    </form>
+
+    {% if sessions %}
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Class</th>
+                    <th>Students</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for session in sessions %}
+                <tr>
+                    <td>{{ session['session_date'] }}</td>
+                    <td>{{ session['class_name'] }}</td>
+                    <td style="text-align: center;">{{ session['student_count'] }}</td>
+                    <td>
+                        <a href="{{ url_for('view_session_report', session_id=session['id']) }}"
+                            style="margin-right: 10px;">View</a>
+                        <a href="{{ url_for('download_report', session_id=session['id']) }}">CSV</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>No past sessions found.</p>
+    {% endif %}
+</div>
+{% endblock %}

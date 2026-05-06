@@ -1,0 +1,44 @@
+Smart Attendance System - Brief Project Summary
+==================================================
+
+1. Introduction & Scope
+--------------------
+Limit of Current Systems: Manual/Biometric systems are slow, costly, and unhygienic.
+Proposed Solution: reliable, contactless QR-based attendance using student smartphones.
+Key Features:
+  - Admin Dashboard: Session management & reporting.
+  - Student Portal: QR scanning & attendance history.
+  - Security: GPS location checks & Network (IP) restrictions.
+
+2. Technology Stack
+--------------------
+  - OS: Cross-platform (Windows/Linux)
+  - Backend: Python Flask
+  - Database: SQLite
+  - Frontend: HTML/CSS/JavaScript (Jinja2)
+
+3. System Design Highlights
+--------------------
+  - Actors: Admins (Teachers) and Students.
+  - Flow: Admin starts session -> QR generated -> Student scans -> Validates Loc/IP -> Marked.
+  - Data Model: Users, Sessions, Attendance (linked via IDs).
+
+4. Key Logic (Snippets)
+--------------------
+  - GPS Validation: Haversine formula calculates distance between Admin and Student.
+  - Session Token: Unique, secure token for each class session.
+  - Exports: Uses openpyxl to generate Excel attendance sheets.
+
+5. Verification
+--------------------
+  - Auth: Verified secure login for all roles.
+  - Location: Verified rejection of attendance outside set radius.
+  - Data: Verified correct storage and export of attendance records.
+
+6. Quick Start Guide
+--------------------
+  1. Install Python & Dependencies: `pip install -r requirements.txt`
+  2. Start Server: `python app.py`
+  3. Access: `http://localhost:5000`
+
+Conclusion: The system efficiently automates attendance, ensuring accuracy and saving time.

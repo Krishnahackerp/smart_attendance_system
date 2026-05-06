@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="login-container"
+    style="max-width: 500px; margin: 2rem auto; padding: 2rem; background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: #1e293b;">Edit Teacher</h2>
+
+    <form method="POST">
+        <div style="margin-bottom: 1.5rem;">
+            <label for="name" style="display: block; margin-bottom: 0.5rem; color: #64748b;">Full Name</label>
+            <input type="text" id="name" name="name" value="{{ teacher['name'] }}" required
+                style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 1rem;">
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <label for="email" style="display: block; margin-bottom: 0.5rem; color: #64748b;">Email</label>
+            <input type="email" id="email" name="email" value="{{ teacher['email'] }}" required
+                style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 1rem;">
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit"
+                style="flex: 1; padding: 0.75rem; background: #3b82f6; color: white; border: none; border-radius: 4px; font-size: 1rem; cursor: pointer; transition: background 0.2s;">
+                Update Teacher
+            </button>
+            <a href="{{ url_for('manage_teachers') }}"
+                style="flex: 1; text-align: center; padding: 0.75rem; background: #94a3b8; color: white; text-decoration: none; border-radius: 4px; font-size: 1rem;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

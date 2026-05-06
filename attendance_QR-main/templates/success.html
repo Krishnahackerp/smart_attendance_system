@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    {% if already %}
+    <h2>Already Marked</h2>
+    <p>Your attendance for <strong>{{ class_name }}</strong> is already recorded.</p>
+    {% else %}
+    <h2>Attendance Marked</h2>
+    <p>Your attendance for <strong>{{ class_name }}</strong> has been recorded.</p>
+    {% endif %}
+    <p>Time: {{ timestamp }}</p>
+</div>
+{% endblock %}

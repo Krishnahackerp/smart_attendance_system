@@ -1,0 +1,53 @@
+Implementation Plan - IP Restriction & Reports
+Goal
+Network Restriction: Ensure students can only mark attendance if they are on the same network (Public IP) as the Admin who started the session.
+Reports: Allow Admin to view past sessions and download attendance reports (CSV).
+User Review Required
+IMPORTANT
+
+Network Restriction Logic: This relies on the "Public IP" address.
+
+If the Admin and Students are on the same Wi-Fi, they usually share the same Public IP.
+Limitation: If the Admin uses mobile data and Students use Wi-Fi, this will BLOCK attendance.
+Limitation: If the school network uses multiple public IPs (rare for simple setups but possible), this might block valid students.
+I will add a "Disable IP Check" checkbox when starting a session, just in case.
+Proposed Changes
+Database
+[MODIFY] 
+app.py
+ (Schema)
+Add allowed_ip column to sessions table.
+Since SQLite is simple, we will handle the migration by checking if the column exists or just recreating the table if empty (or using ALTER TABLE in a migration function).
+Backend (
+app.py
+)
+[MODIFY] 
+start_session
+Capture client_ip using request.headers.get('X-Forwarded-For', request.remote_addr).
+Store this IP in the sessions table.
+Accept a form checkbox enforce_ip (optional).
+[MODIFY] 
+student_attend
+Retrieve allowed_ip from the session.
+Compare with Student's client_ip.
+If mismatch, show error: "You must be connected to the Class Wi-Fi."
+[NEW] admin_reports (Route)
+New route /admin/reports to list all past sessions.
+New route /admin/session/<id>/csv to download CSV.
+Frontend (templates/)
+[MODIFY] 
+admin_dashboard.html
+Add "Restrict to my Network" checkbox in the "Start Session" form.
+Add a "View Past Reports" link or section.
+[NEW] reports.html
+Table showing past sessions (Date, Class, Student Count).
+Buttons to "View" or "Download CSV".
+[NEW] session_detail.html
+Detailed list of students for a specific session.
+Verification Plan
+Automated Tests
+None (Manual testing required for IP checks).
+Manual Verification
+Local Test: Run app. Admin starts session. Student (same machine) tries to attend. Should work.
+Network Test (Simulated): Hardcode a different IP for the student in the code temporarily to verify the block works.
+Report Test: Create dummy attendance data. Download CSV. Verify contents.

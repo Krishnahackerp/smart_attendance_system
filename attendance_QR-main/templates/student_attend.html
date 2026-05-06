@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 2rem auto; text-align: center;">
+    <h2>Mark Attendance</h2>
+    <p style="color: var(--text-muted);">{{ class_name }}</p>
+
+    <div style="margin: 2rem 0;">
+        <p><strong>Student:</strong> {{ student_name }}</p>
+        <p><strong>Roll No:</strong> {{ student_roll }}</p>
+    </div>
+
+    <form method="post" id="attendForm">
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+        <input type="hidden" name="connection_type" id="student_conn_type" value="">
+
+        {% if require_gps %}
+        <div id="gps-status" style="margin-bottom: 1rem; color: var(--text-muted);">
+            Getting location...
+        </div>
+        <button type="button" onclick="getLocation()" id="gps-btn">Allow Location Access</button>
+        <button type="submit" id="submit-btn" style="display: none; width: 100%;">Mark Present</button>
+        {% else %}
+        <button type="submit" style="width: 100%;">Mark Present</button>
+        {% endif %}
+    </form>
+</div>
+
+<script>
+    {% if require_gps %}
+    // Auto-try on load
+    window.onload = function () {
+        if (document.getElementById('gps-btn')) getLocation();
+        captureConnType();
+    };
+
+    function getLocation() {
+        const status = document.getElementById('gps-status');
+        const btn = document.getElementById('gps-btn');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Admin Coords from server
+        const adminLat = {{ admin_lat if admin_lat else 'null' }};
+        const adminLon = {{ admin_lon if admin_lon else 'null' }};
+        const maxRadius = {{ radius }};
+
+    if (!navigator.geolocation) {
+        status.textContent = "Geolocation is not supported by your browser";
+        return;
+    }
+
+    status.innerHTML = "Locating... <br><span style='font-size:0.8em'>Enable standard/high accuracy GPS</span>";
+
+    const options = {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+    };
+
+    navigator.geolocation.watchPosition(
+        (position) => {
+            const userLat = position.coords.latitude;
+            const userLon = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+
+            document.getElementById('latitude').value = userLat;
+            document.getElementById('longitude').value = userLon;
+
+            // Distance calc
+            if (adminLat && adminLon) {
+                const dist = getDistanceFromLatLonInM(adminLat, adminLon, userLat, userLon);
+
+                if (dist <= maxRadius) {
+                    status.innerHTML = `✅ <strong>In Range</strong>: ${Math.round(dist)}m away (Limit: ${maxRadius}m)<br><small>Accuracy: ${Math.round(accuracy)}m</small>`;
+                    status.style.color = "var(--success-color)";
+                    if (btn) btn.style.display = "none";
+                    submitBtn.style.display = "block";
+                    submitBtn.disabled = false;
+                } else {
+                    status.innerHTML = `🚫 <strong>Too Far</strong>: ${Math.round(dist)}m away (Limit: ${maxRadius}m)<br><small>Move closer to class!</small>`;
+                    status.style.color = "var(--danger-color)";
+                    submitBtn.style.display = "block"; // Show but disable so they know
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = `Too Far (${Math.round(dist)}m)`;
+                    if (btn) btn.style.display = "none";
+                }
+            } else {
+                // No admin location set? Just allow.
+                status.textContent = "Location acquired!";
+                status.style.color = "var(--success-color)";
+                if (btn) btn.style.display = "none";
+                submitBtn.style.display = "block";
+            }
+        },
+        (error) => {
+            let msg = "Unable to retrieve location.";
+            if (error.code == 1) msg = "Location Access Denied. Please allow in settings.";
+            else if (error.code == 2) msg = "Position Unavailable. Check GPS.";
+            else if (error.code == 3) msg = "Timeout getting location.";
+
+            status.textContent = msg;
+            status.style.color = "var(--danger-color)";
+        },
+        options
+    );
+    }
+
+    function getDistanceFromLatLonInM(lat1, lon1, lat2, lon2) {
+        var R = 6371000;
+        var dLat = deg2rad(lat2 - lat1);
+        var dLon = deg2rad(lon2 - lon1);
+        var a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        var d = R * c;
+        return d;
+    }
+
+    function deg2rad(deg) {
+        return deg * (Math.PI / 180)
+    }
+    // capture connection type for server-side check
+    function captureConnType() {
+        var ct = '';
+        try {
+            var nav = navigator;
+            if (nav.connection && nav.connection.type) ct = nav.connection.type;
+            if (nav.connection && nav.connection.effectiveType) ct = nav.connection.effectiveType;
+            if (ct.indexOf('cell') !== -1 || ct.indexOf('2g') !== -1 || ct.indexOf('3g') !== -1 || ct.indexOf('4g') !== -1) ct = 'cellular';
+            else if (ct.indexOf('wifi') !== -1) ct = 'wifi';
+        } catch (e) { ct = ''; }
+        document.getElementById('student_conn_type').value = ct;
+    }
+    {% endif %}
+</script>
+{% endblock %}

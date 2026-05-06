@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Welcome, {{ username }} (Admin)</h2>
+
+    <p style="margin-bottom: 2rem;">Use the options below to manage the system.</p>
+
+    <div class="dashboard-actions" style="margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+
+        <a href="{{ url_for('manage_teachers') }}"
+            style="background: #8b5cf6; color: white; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: background 0.2s;">
+            <span style="font-size: 1.25rem;">⚙️</span> Manage Teachers
+        </a>
+
+        <a href="{{ url_for('manage_students') }}"
+            style="background: #10b981; color: white; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: background 0.2s;">
+            <span style="font-size: 1.25rem;">👥</span> Manage Students
+        </a>
+
+        <a href="{{ url_for('admin_reports') }}"
+            style="background: #555; color: white; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: background 0.2s;">
+            📄 View Reports
+        </a>
+
+        <a href="{{ url_for('analytics') }}"
+            style="background: #6366f1; color: white; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: background 0.2s;">
+            📊 Analytics
+        </a>
+
+    </div>
+
+    <hr>
+
+    <p><a href="{{ url_for('logout') }}">Logout</a></p>
+</div>
+{% endblock %}
